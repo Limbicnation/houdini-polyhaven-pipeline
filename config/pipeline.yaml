@@ -1,0 +1,38 @@
+# pipeline.yaml
+# PolyHaven Solaris Pipeline — Studio Configuration
+# Edit paths to match your environment before running.
+# ─────────────────────────────────────────────────────────────────────────────
+# Usage:
+#   hython polyhaven_solaris_pipeline.py --config pipeline.yaml --batch
+#   hython polyhaven_solaris_pipeline.py --config pipeline.yaml --list hdris
+
+# ── Paths ─────────────────────────────────────────────────────────────────────
+# Windows:
+cache_dir:  "D:/Qsync/55_Houdini_Projects_Linux/.polyhaven_cache"
+log_dir:    "D:/Qsync/55_Houdini_Projects_Linux/logs"
+output_dir: "D:/Qsync/55_Houdini_Projects_Linux/renders"
+
+# Linux (uncomment and edit):
+# cache_dir:  "/media/gero/Qsync_Ubuntu/Qsync/55_Houdini_Projects_Linux/.polyhaven_cache"
+# log_dir:    "/media/gero/Qsync_Ubuntu/Qsync/55_Houdini_Projects_Linux/logs"
+# output_dir: "/media/gero/Qsync_Ubuntu/Qsync/55_Houdini_Projects_Linux/renders"
+
+# ── Download settings ─────────────────────────────────────────────────────────
+default_resolution: "2k"    # "1k" | "2k" | "4k" | "8k"
+max_download_bytes: 2147483648  # 2 GB hard cap per file
+download_timeout_s: 30
+
+# ── Render settings ───────────────────────────────────────────────────────────
+render_resolution: [1920, 1080]   # width × height in pixels
+render_samples:    512             # Karma XPU pixel samples (128=fast, 1024=final)
+colorspace:        "aces"          # colour pipeline tag (informational; set OCIO separately)
+
+# ── Houdini / Solaris ─────────────────────────────────────────────────────────
+lop_stage_path: "/stage"    # path to the LOP network node in Houdini
+
+# ── Camera defaults ───────────────────────────────────────────────────────────
+camera_focal_length: 50.0
+camera_translate: [0.0, 1.5, 5.0]   # [x, y, z] in scene units
+
+# ── MaterialX defaults ────────────────────────────────────────────────────────
+mtlx_base_color_scale: 1.0
