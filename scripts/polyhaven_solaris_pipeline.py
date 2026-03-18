@@ -1414,12 +1414,20 @@ class PipelineFacade:
         self._sv = SecurityValidator(config.cache_dir)
         self._manager = PolyHavenAssetManager(config, self._sv)
 
+        self._builder = None  # type: ignore[assignment]
         if _IN_HOUDINI:
-            self._builder = SolarisStageBuilder(config, self._sv)
-            self._builder.bootstrap_scopes()
+            try:
+                self._builder = SolarisStageBuilder(config, self._sv)
+                self._builder.bootstrap_scopes()
+                logger.info("Houdini stage initialized — LOP operations enabled.")
+            except Exception as exc:
+                logger.warning(
+                    "Houdini modules available but stage not accessible (%s). "
+                    "Running in download-only mode.",
+                    exc
+                )
         else:
-            self._builder = None  # type: ignore[assignment]
-            logger.warning("Running outside Houdini — stage operations disabled.")
+            logger.info("Running outside Houdini — download-only mode.")
 
     @classmethod
     def from_yaml(cls, path: str | Path) -> "PipelineFacade":
@@ -1714,18 +1722,24 @@ def batch_example(config_path: Optional[str] = None) -> None:
             print(f"  ✗  {err.get('id', '?'):40s}  {err.get('error', '')}")
     print("=" * 60)
 
-    # If inside Houdini, set up Karma and save the stage
+    # If inside Houdini with a valid stage, set up Karma and save
     if _IN_HOUDINI and facade._builder:
-        builder = facade._builder
-        builder.create_camera()
-        builder.setup_render_settings(
-            output_path=cfg.output_dir,
-            resolution=cfg.render_resolution,
-            samples=cfg.render_samples,
-        )
-        usd_out = cfg.output_dir / "batch_scene.usdc"
-        builder.save_stage(usd_out)
-        print(f"\nStage saved → {usd_out}")
+        try:
+            builder = facade._builder
+            builder.create_camera()
+            builder.setup_render_settings(
+                output_path=cfg.output_dir,
+                resolution=cfg.render_resolution,
+                samples=cfg.render_samples,
+            )
+            usd_out = cfg.output_dir / "batch_scene.usdc"
+            builder.save_stage(usd_out)
+            print(f"\nStage saved → {usd_out}")
+        except Exception as exc:
+            logger.warning("Could not save stage (no Houdini GUI?): %s", exc)
+    else:
+        print("\nDownload-only mode — stage not saved (no Houdini GUI).")
+        print(f"Assets cached in: {cfg.cache_dir}")
 
 
 # ════════════════════════════════════════════════════════════════════════════
@@ -1777,8 +1791,15 @@ if __name__ == "__main__":
         print(f"\n{'ID':45s} {'Name':40s} {'Categories'}")
         print("-" * 110)
         for a in assets[:50]:   # first 50
-            cats = ", ".join(a.get("categories", {}).keys())
-            print(f"{a['id']:45s} {a.get('name',''):40s} {cats}")
+            cats = a.get("categories", [])
+            # Handle both list and dict formats from API
+            if isinstance(cats, dict):
+                cat_str = ", ".join(cats.keys())
+            elif isinstance(cats, list):
+                cat_str = ", ".join(str(c) for c in cats)
+            else:
+                cat_str = str(cats)
+            print(f"{a['id']:45s} {a.get('name',''):40s} {cat_str}")
         if len(assets) > 50:
             print(f"… and {len(assets) - 50} more")
 
