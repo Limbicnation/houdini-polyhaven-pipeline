@@ -1,0 +1,17 @@
+# Requirements for Houdini PolyHaven Pipeline
+
+# HTTP client for API requests
+requests>=2.28.0
+
+# Type hints support
+typing-extensions>=4.0.0
+
+# Development dependencies (optional)
+pytest>=7.0.0
+pytest-cov>=4.0.0
+mypy>=1.0.0
+black>=22.0.0
+
+# Note: The following are provided by Houdini and should NOT be pip-installed
+# - hou (Houdini Python module)
+# - pxr (USD Python bindings)
